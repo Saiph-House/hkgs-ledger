@@ -1,0 +1,270 @@
+{
+  "entities": {
+    "CharacterProfile": {
+      "title": "Character Profile",
+      "description": "A tabletop RPG character tracked under the Hit Kill Gain Skill four-pillar progression system with full dossier details and per-column tracked values.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID of the owning player or Game Master."
+        },
+        "name": {
+          "type": "string",
+          "description": "Character name (1 to 60 characters)."
+        },
+        "archetype": {
+          "type": "string",
+          "description": "Character role, class, or auxiliary order (0 to 60 characters)."
+        },
+        "campaignName": {
+          "type": "string",
+          "description": "Campaign or world title such as Aesir Eruption (0 to 80 characters)."
+        },
+        "highConcept": {
+          "type": "string",
+          "description": "FATE Core style High Concept aspect summarizing the character (0 to 120 characters)."
+        },
+        "troubleAspect": {
+          "type": "string",
+          "description": "FATE Core style Trouble aspect or flaw (0 to 120 characters)."
+        },
+        "standingTitle": {
+          "type": "string",
+          "description": "Current social standing, military rank, or guild title (0 to 80 characters)."
+        },
+        "spoilsSummary": {
+          "type": "string",
+          "description": "Summary of notable wealth, gear, and artifacts carried (0 to 160 characters)."
+        },
+        "bioNotes": {
+          "type": "string",
+          "description": "Player backstory, relationships, and character notes (0 to 1000 characters)."
+        },
+        "hitValue": {
+          "type": "integer",
+          "description": "Tracked numeric value for the Hit column (0 to 99999)."
+        },
+        "killValue": {
+          "type": "integer",
+          "description": "Tracked numeric value for the Kill column (0 to 99999)."
+        },
+        "gainValue": {
+          "type": "integer",
+          "description": "Tracked numeric value for the Gain column (0 to 99999)."
+        },
+        "skillValue": {
+          "type": "integer",
+          "description": "Tracked numeric value for the Skill column (0 to 99999)."
+        },
+        "fodderKills": {
+          "type": "integer",
+          "description": "Tracked count of Fodder / Private enemies defeated (0 to 99999)."
+        },
+        "trooperKills": {
+          "type": "integer",
+          "description": "Tracked count of Standard Trooper enemies defeated (0 to 99999)."
+        },
+        "sergeantKills": {
+          "type": "integer",
+          "description": "Tracked count of Sergeant / Veteran enemies defeated (0 to 99999)."
+        },
+        "captainKills": {
+          "type": "integer",
+          "description": "Tracked count of Captain / Commander enemies defeated (0 to 99999)."
+        },
+        "wealthGain": {
+          "type": "integer",
+          "description": "Tracked value for the Gain Material Wealth sub-track (0 to 99999)."
+        },
+        "standingGain": {
+          "type": "integer",
+          "description": "Tracked value for the Gain Social Standing sub-track (0 to 99999)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on creation and update."
+        }
+      },
+      "required": [
+        "userId",
+        "name",
+        "campaignName",
+        "highConcept",
+        "standingTitle",
+        "spoilsSummary",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "GameSession": {
+      "title": "Game Session",
+      "description": "A tabletop game session chapter belonging to a character, holding scene notes and the story-driven biography recap.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID of the owning player."
+        },
+        "characterId": {
+          "type": "string",
+          "description": "Document ID of the parent CharacterProfile in users/{userId}/characters."
+        },
+        "sessionNumber": {
+          "type": "integer",
+          "description": "Sequential chapter or session number (1 to 9999)."
+        },
+        "title": {
+          "type": "string",
+          "description": "Session title (1 to 100 characters)."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Brief scene context or GM notes (0 to 500 characters)."
+        },
+        "biographyRecap": {
+          "type": "string",
+          "description": "Story-driven end-of-session biography paragraph (0 to 4000 characters)."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["ACTIVE", "ARCHIVED"],
+          "description": "ACTIVE while editable during play, ARCHIVED once sealed as a permanent chronicle chapter."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on creation and update."
+        }
+      },
+      "required": [
+        "userId",
+        "characterId",
+        "sessionNumber",
+        "title",
+        "notes",
+        "biographyRecap",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LedgerEntry": {
+      "title": "Ledger Entry",
+      "description": "A single story-driven progression record logged under Hit, Kill, Gain, or Skill.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID of the owning player."
+        },
+        "characterId": {
+          "type": "string",
+          "description": "Document ID of the parent CharacterProfile."
+        },
+        "sessionId": {
+          "type": "string",
+          "description": "Document ID of the parent GameSession."
+        },
+        "pillar": {
+          "type": "string",
+          "enum": ["HIT", "KILL", "GAIN", "SKILL"],
+          "description": "One of the Four Pillars of Experience."
+        },
+        "summary": {
+          "type": "string",
+          "description": "Concise narrative headline of the feat (1 to 180 characters)."
+        },
+        "detail": {
+          "type": "string",
+          "description": "Tactical or story context explaining why this action mattered (0 to 400 characters)."
+        },
+        "weightPoints": {
+          "type": "integer",
+          "description": "Contextual chronicle weight points earned (1 to 100)."
+        },
+        "enemyRank": {
+          "type": "string",
+          "enum": ["NONE", "FODDER", "TROOPER", "SERGEANT", "CAPTAIN"],
+          "description": "Hierarchy of Challenge rank for KILL entries, NONE otherwise."
+        },
+        "gainTrack": {
+          "type": "string",
+          "enum": ["NONE", "WEALTH", "STANDING"],
+          "description": "Progression track for GAIN entries (material spoils vs social standing), NONE otherwise."
+        },
+        "skillTier": {
+          "type": "string",
+          "enum": ["NONE", "CLEVER", "DARING", "LEGENDARY"],
+          "description": "Ingenuity and Rule of Cool difficulty tier for SKILL entries, NONE otherwise."
+        },
+        "hitCount": {
+          "type": "integer",
+          "description": "Number of meaningful strikes logged for HIT entries (0 to 99)."
+        },
+        "source": {
+          "type": "string",
+          "enum": ["MANUAL", "AI_SCRIBE"],
+          "description": "Whether logged manually at the table or extracted by the AI GM Scribe."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on creation and update."
+        }
+      },
+      "required": [
+        "userId",
+        "characterId",
+        "sessionId",
+        "pillar",
+        "summary",
+        "detail",
+        "weightPoints",
+        "enemyRank",
+        "gainTrack",
+        "skillTier",
+        "hitCount",
+        "source",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/characters/{characterId}": {
+      "schema": {
+        "$ref": "#/entities/CharacterProfile"
+      },
+      "description": "User-owned RPG characters with dossier fields and tracked four-column progression values."
+    },
+    "/users/{userId}/sessions/{sessionId}": {
+      "schema": {
+        "$ref": "#/entities/GameSession"
+      },
+      "description": "User-owned tabletop RPG sessions and narrative biographies."
+    },
+    "/users/{userId}/ledgerEntries/{entryId}": {
+      "schema": {
+        "$ref": "#/entities/LedgerEntry"
+      },
+      "description": "User-owned Hit, Kill, Gain, and Skill ledger entries."
+    }
+  }
+}

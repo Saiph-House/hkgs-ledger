@@ -1,0 +1,228 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: deny everything by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- GLOBAL HARDENED HELPERS ---
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isValidCounter(val) {
+      return val is int && val >= 0 && val <= 99999;
+    }
+
+    // --- ENTITY VALIDATION BLUEPRINTS ---
+
+    function isValidCharacterProfile(data, userId) {
+      return data.keys().hasAll([
+               'userId', 'name', 'campaignName', 'highConcept',
+               'standingTitle', 'spoilsSummary', 'createdAt', 'updatedAt'
+             ]) &&
+             data.keys().hasOnly([
+               'userId', 'name', 'archetype', 'campaignName', 'highConcept',
+               'troubleAspect', 'standingTitle', 'spoilsSummary', 'bioNotes',
+               'hitValue', 'killValue', 'gainValue', 'skillValue',
+               'fodderKills', 'trooperKills', 'sergeantKills', 'captainKills',
+               'wealthGain', 'standingGain',
+               'createdAt', 'updatedAt'
+             ]) &&
+             data.userId is string && data.userId == userId &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 60 &&
+             (!('archetype' in data) || (data.archetype is string && data.archetype.size() <= 60)) &&
+             data.campaignName is string && data.campaignName.size() <= 80 &&
+             data.highConcept is string && data.highConcept.size() <= 120 &&
+             (!('troubleAspect' in data) || (data.troubleAspect is string && data.troubleAspect.size() <= 120)) &&
+             data.standingTitle is string && data.standingTitle.size() <= 80 &&
+             data.spoilsSummary is string && data.spoilsSummary.size() <= 160 &&
+             (!('bioNotes' in data) || (data.bioNotes is string && data.bioNotes.size() <= 1000)) &&
+             (!('hitValue' in data) || isValidCounter(data.hitValue)) &&
+             (!('killValue' in data) || isValidCounter(data.killValue)) &&
+             (!('gainValue' in data) || isValidCounter(data.gainValue)) &&
+             (!('skillValue' in data) || isValidCounter(data.skillValue)) &&
+             (!('fodderKills' in data) || isValidCounter(data.fodderKills)) &&
+             (!('trooperKills' in data) || isValidCounter(data.trooperKills)) &&
+             (!('sergeantKills' in data) || isValidCounter(data.sergeantKills)) &&
+             (!('captainKills' in data) || isValidCounter(data.captainKills)) &&
+             (!('wealthGain' in data) || isValidCounter(data.wealthGain)) &&
+             (!('standingGain' in data) || isValidCounter(data.standingGain)) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidGameSession(data, userId) {
+      return data.keys().hasAll([
+               'userId', 'characterId', 'sessionNumber', 'title',
+               'notes', 'biographyRecap', 'status', 'createdAt', 'updatedAt'
+             ]) &&
+             data.keys().hasOnly([
+               'userId', 'characterId', 'sessionNumber', 'title',
+               'notes', 'biographyRecap', 'status', 'createdAt', 'updatedAt'
+             ]) &&
+             data.userId is string && data.userId == userId &&
+             isValidId(data.characterId) &&
+             data.sessionNumber is int && data.sessionNumber >= 1 && data.sessionNumber <= 9999 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 100 &&
+             data.notes is string && data.notes.size() <= 500 &&
+             data.biographyRecap is string && data.biographyRecap.size() <= 4000 &&
+             data.status is string && data.status in ['ACTIVE', 'ARCHIVED'] &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidLedgerEntry(data, userId) {
+      return data.keys().hasAll([
+               'userId', 'characterId', 'sessionId', 'pillar',
+               'summary', 'detail', 'weightPoints', 'enemyRank',
+               'gainTrack', 'skillTier', 'hitCount', 'source',
+               'createdAt', 'updatedAt'
+             ]) &&
+             data.keys().hasOnly([
+               'userId', 'characterId', 'sessionId', 'pillar',
+               'summary', 'detail', 'weightPoints', 'enemyRank',
+               'gainTrack', 'skillTier', 'hitCount', 'source',
+               'createdAt', 'updatedAt'
+             ]) &&
+             data.userId is string && data.userId == userId &&
+             isValidId(data.characterId) &&
+             isValidId(data.sessionId) &&
+             data.pillar is string && data.pillar in ['HIT', 'KILL', 'GAIN', 'SKILL'] &&
+             data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 180 &&
+             data.detail is string && data.detail.size() <= 400 &&
+             data.weightPoints is int && data.weightPoints >= 1 && data.weightPoints <= 100 &&
+             data.enemyRank is string && data.enemyRank in ['NONE', 'FODDER', 'TROOPER', 'SERGEANT', 'CAPTAIN'] &&
+             data.gainTrack is string && data.gainTrack in ['NONE', 'WEALTH', 'STANDING'] &&
+             data.skillTier is string && data.skillTier in ['NONE', 'CLEVER', 'DARING', 'LEGENDARY'] &&
+             data.hitCount is int && data.hitCount >= 0 && data.hitCount <= 99 &&
+             data.source is string && data.source in ['MANUAL', 'AI_SCRIBE'] &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    // --- USER-SCOPED COLLECTIONS ---
+
+    match /users/{userId} {
+
+      // Characters owned by the signed-in user
+      match /characters/{characterId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(characterId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(characterId) &&
+                         isValidCharacterProfile(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(characterId) &&
+                         isValidCharacterProfile(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         (
+                           // Action: Edit character dossier details
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'name', 'archetype', 'campaignName', 'highConcept',
+                             'troubleAspect', 'standingTitle', 'spoilsSummary',
+                             'bioNotes', 'updatedAt'
+                           ]) ||
+                           // Action: Track or adjust column & sub-column values
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'hitValue', 'killValue', 'gainValue', 'skillValue',
+                             'fodderKills', 'trooperKills', 'sergeantKills', 'captainKills',
+                             'wealthGain', 'standingGain', 'updatedAt'
+                           ])
+                         );
+
+        allow delete: if isOwner(userId) && isValidId(characterId);
+      }
+
+      // Game Sessions owned by the signed-in user
+      match /sessions/{sessionId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(sessionId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(sessionId) &&
+                         isValidGameSession(incoming(), userId) &&
+                         incoming().status == 'ACTIVE' &&
+                         exists(/databases/$(database)/documents/users/$(userId)/characters/$(incoming().characterId));
+
+        // Terminal State Locking: ARCHIVED sessions cannot be mutated further
+        allow update: if isOwner(userId) &&
+                         isValidId(sessionId) &&
+                         isValidGameSession(incoming(), userId) &&
+                         existing().status == 'ACTIVE' &&
+                         incoming().userId == existing().userId &&
+                         incoming().characterId == existing().characterId &&
+                         incoming().createdAt == existing().createdAt &&
+                         (
+                           // Action: Edit session metadata or woven biography
+                           (incoming().status == 'ACTIVE' &&
+                             incoming().diff(existing()).affectedKeys().hasOnly([
+                               'sessionNumber', 'title', 'notes', 'biographyRecap', 'updatedAt'
+                             ])) ||
+                           // Action: Seal session chapter into ARCHIVED terminal state
+                           (incoming().status == 'ARCHIVED' &&
+                             incoming().diff(existing()).affectedKeys().hasOnly([
+                               'status', 'biographyRecap', 'updatedAt'
+                             ]))
+                         );
+
+        allow delete: if isOwner(userId) && isValidId(sessionId);
+      }
+
+      // Four-Pillar Ledger Entries owned by the signed-in user
+      match /ledgerEntries/{entryId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(entryId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(entryId) &&
+                         isValidLedgerEntry(incoming(), userId) &&
+                         exists(/databases/$(database)/documents/users/$(userId)/characters/$(incoming().characterId)) &&
+                         exists(/databases/$(database)/documents/users/$(userId)/sessions/$(incoming().sessionId));
+
+        allow update: if isOwner(userId) &&
+                         isValidId(entryId) &&
+                         isValidLedgerEntry(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().characterId == existing().characterId &&
+                         incoming().sessionId == existing().sessionId &&
+                         incoming().pillar == existing().pillar &&
+                         incoming().source == existing().source &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'summary', 'detail', 'weightPoints',
+                           'enemyRank', 'gainTrack', 'skillTier',
+                           'hitCount', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(entryId);
+      }
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "HKGS Ledger",
+  "description": "Story-driven tabletop RPG progression ledger tracking Hit, Kill, Gain, and Skill across the Chain of Command, featuring a player rulebook and AI Game Master Scribe.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
