@@ -1,15 +1,14 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<project_context_override id="HKGS_LEDGER" parent_master="wsl_python_ecosystem_context.xml" version="1.1.0">
+<?xml version='1.0' encoding='utf-8'?>
+<project_context_override id="HKGS_LEDGER" parent_master="SaiphHouse_Context.xml" version="1.1.0">
   <metadata>
     <repository>hkgs-ledger</repository>
     <origin>git@github.com:Saiph-House/hkgs-ledger.git</origin>
     <local_path>/home/jameshood118/projects/hkgs-ledger</local_path>
-    <head_commit branch="main">f58696e</head_commit>
+    <head_commit branch="main">0691145</head_commit>
     <runtime_stack>TypeScript / React 19 / Next.js 16 / Tailwind CSS v4 / Firebase Firestore</runtime_stack>
     <governance_ref>S.A.F.E.H.O.O.D. v4.9.5 / WCAG 2.2 AA &amp; Section 508</governance_ref>
     <current_status>NEXTJS_REACT19_WEB_PIVOT_ACTIVE</current_status>
   </metadata>
-
   <saiph_mode_governance id="gov_hkgs_ledger">
     <purpose>Hit Kill Gain Skill (HKGS) four-pillar tabletop RPG progression ledger and narrative chronicle built as a pure React 19 + Next.js web application.</purpose>
     <platform_decision>Stripped Kotlin/Gradle Android scaffold; pivoted to React 19 + Next.js web application backed by verified Firestore rules and CharacterProfile / GameSession / LedgerEntry schema.</platform_decision>
@@ -19,21 +18,18 @@
       <question order="3">Any blockers?</question>
     </check_in_ritual>
   </saiph_mode_governance>
-
   <tech_stack>
     <runtime>Node.js / TypeScript / React 19 / Next.js 16</runtime>
     <styling>Tailwind CSS v4 + salvaged Cinzel, JetBrains Mono, and Plus Jakarta Sans fonts in public/fonts/</styling>
     <database>Firebase Firestore (firebase-blueprint.json, firestore.rules, firestore.test.js)</database>
     <editor_bridge>VS Code (code .) and Antigravity (antigravity .)</editor_bridge>
   </tech_stack>
-
   <build_and_execution status="SCAFFOLDED">
     <script name="dev">npm run dev</script>
     <script name="build">npm run build</script>
     <script name="typecheck">npm run typecheck</script>
     <script name="firestore_test">npm run test:rules</script>
   </build_and_execution>
-
   <git_internals captured_at="2026-12-12T14:01:00-05:00">
     <origin>git@github.com:Saiph-House/hkgs-ledger.git</origin>
     <active_branch>main</active_branch>
@@ -47,17 +43,35 @@
       <commit>787e678 Initial commit</commit>
     </recent_commits>
   </git_internals>
-
-  <repository_map captured_at="2026-12-12T14:01:00-05:00">
-    <root_entries>context.xml, firebase-blueprint.json, firebase.json, firestore.rules, firestore.test.js, metadata.json, package.json, public/, src/</root_entries>
-    <directory_tree>
-      <path name="src/types/hkgs.ts">Strict TypeScript interfaces for CharacterProfile, GameSession, and LedgerEntry (HIT, KILL, GAIN, SKILL)</path>
-      <path name="src/app/">Next.js 16 App Router pages and four-pillar ledger UI</path>
-      <path name="public/fonts/">Cinzel, JetBrains Mono, and Plus Jakarta Sans typography</path>
-      <path name="public/assets/">Chronicle banner, Codex banner, and Launcher crest artwork</path>
-    </directory_tree>
+  <repository_map captured_at="2026-12-17T23:11:45-05:00" excluded_dirs=".git,.next,.pytest_cache,.ruff_cache,.venv,__pycache__,build,dist,node_modules,venv" total_dirs="7" total_files="16">
+    <directories>
+      <dir path="." file_count="9" />
+      <dir path="public" file_count="0" />
+      <dir path="public/assets" file_count="3" />
+      <dir path="public/fonts" file_count="3" />
+      <dir path="src" file_count="0" />
+      <dir path="src/app" file_count="0" />
+      <dir path="src/types" file_count="1" />
+    </directories>
+    <files>
+      <file path=".env.example" size_bytes="124" />
+      <file path=".gitignore" size_bytes="265" />
+      <file path="firebase-blueprint.json" size_bytes="9475" />
+      <file path="firebase.json" size_bytes="290" />
+      <file path="firestore.rules" size_bytes="11156" />
+      <file path="firestore.test.js" size_bytes="9806" />
+      <file path="hkgs_ledger_context.xml" size_bytes="5038" />
+      <file path="metadata.json" size_bytes="314" />
+      <file path="package.json" size_bytes="703" />
+      <file path="public/assets/img_chronicle_banner_1795691331879.jpg" size_bytes="886761" />
+      <file path="public/assets/img_codex_banner_1795691332442.jpg" size_bytes="897400" />
+      <file path="public/assets/img_launcher_crest_1795691332230.jpg" size_bytes="483190" />
+      <file path="public/fonts/cinzel.ttf" size_bytes="33628" />
+      <file path="public/fonts/jetbrains_mono.ttf" size_bytes="57404" />
+      <file path="public/fonts/plus_jakarta_sans.ttf" size_bytes="29468" />
+      <file path="src/types/hkgs.ts" size_bytes="1469" />
+    </files>
   </repository_map>
-
   <active_task_stub id="TASK-HKGS-001" priority="HIGH" status="IN_PROGRESS">
     <title>Build Next.js 16 App Router Layout and Four-Pillar Ledger Board (HIT / KILL / GAIN / SKILL)</title>
     <problem_statement>Android Gradle boilerplate has been removed and TypeScript domain contracts are in place; Next.js App Router layout and interactive four-column ledger UI need to be wired up.</problem_statement>
@@ -71,15 +85,14 @@
       <criterion id="AC-2">Four-pillar board renders CharacterProfile dossier, active GameSession, and HIT/KILL/GAIN/SKILL entry logging.</criterion>
     </acceptance_criteria>
   </active_task_stub>
-
   <backlog>
     <item id="BL-001" priority="MEDIUM">Wire Firebase Auth + Firestore client adapter against verified firestore.rules.</item>
     <item id="BL-002" priority="LOW">Export sealed ARCHIVED GameSession biography recaps to Human OS captain's log JSON format.</item>
   </backlog>
-
   <delta_log>
     <rule id="APPEND_ONLY">Never delete, overwrite, or truncate prior entries. Append new &lt;entry&gt; tags chronologically at the bottom of &lt;delta_log&gt;.</rule>
     <entry commit="f58696e" date="2026-12-12" task="Cloned Saiph-House/hkgs-ledger into WSL2 and initialized TJAP-aligned context.xml." />
     <entry commit="f58696e" date="2026-12-12" task="Removed Kotlin/Gradle Android scaffold, salvaged Cinzel/JetBrains Mono/Plus Jakarta Sans fonts and chronicle artwork to public/, scaffolded React 19 + Next.js 16 package.json and src/types/hkgs.ts." />
+    <entry commit="0691145" date="2026-12-17" task="Renamed to hkgs_ledger_context.xml, repointed parent_master to SaiphHouse_Context.xml, and populated full WSKR repository_map (7 dirs, 16 files)." />
   </delta_log>
 </project_context_override>
